@@ -2239,7 +2239,14 @@ function bindFocus() {
     if (b) { const r = b.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }
     const p = e.target.closest && e.target.closest(LINE_SEL);
     if (!p) return null;
-    return focusLinesOf(p).find(x => e.clientY >= x.top - 6 && e.clientY <= x.bottom + 6) || null;
+    const lines = focusLinesOf(p);
+    if (!lines.length) return null;
+    let best = null, bd = 1e9;
+    lines.forEach(l => {
+      const d = e.clientY < l.top ? l.top - e.clientY : (e.clientY > l.bottom ? e.clientY - l.bottom : 0);
+      if (d < bd) { bd = d; best = l; }
+    });
+    return bd <= 16 ? best : null;
   };
 
   document.addEventListener('mousemove', e => {
